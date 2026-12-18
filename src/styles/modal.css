@@ -1,0 +1,82 @@
+/* ───────────── VIDEO MODAL ───────────── */
+.modal {
+  position: fixed; inset: 0; z-index: 300;
+  display: grid; place-items: center;
+  padding: clamp(12px, 3vw, 40px);
+  background: rgba(0, 0, 0, 0.94);
+  animation: modalFade 0.4s var(--ease) both;
+}
+@keyframes modalFade { from { opacity: 0; } }
+
+.modal__panel {
+  width: 100%; max-width: 1280px;
+  display: grid; gap: 16px;
+  animation: modalRise 0.7s var(--ease) both;
+}
+@keyframes modalRise { from { opacity: 0; transform: translateY(24px) scale(0.985); } }
+
+.modal__bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.modal__cat { font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mute); }
+.modal__title { margin-top: 4px; font-size: clamp(1.2rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.modal__actions { display: flex; gap: 8px; flex-shrink: 0; }
+.modal__btn {
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line-2);
+  font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase;
+  transition: background 0.3s, color 0.3s;
+}
+.modal__btn:hover { background: var(--fg); color: var(--bg); }
+
+.modal__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 160px);
+  margin-inline: auto;
+  background: #000;
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+}
+.modal__frame video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.modal__frame:fullscreen { border: 0; max-height: none; aspect-ratio: auto; }
+
+.modal__msg {
+  display: grid; gap: 8px; padding: 24px; text-align: center;
+  color: var(--mute); font-size: 0.9rem;
+}
+.modal__msg strong { color: var(--fg); font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.72rem; }
+.modal__msg code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem; color: var(--fg); overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .modal__bar { flex-direction: column; align-items: stretch; }
+  .modal__actions .modal__btn { flex: 1; }
+}
+
+/* Modal additions: project counter, loading ring, hint */
+.modal__cat span { color: var(--fg); font-variant-numeric: tabular-nums; }
+.modal__actions { flex-wrap: wrap; justify-content: flex-end; }
+.modal__frame video { opacity: 0; transition: opacity 0.6s var(--ease); }
+.modal__frame video.is-ready { opacity: 1; }
+.modal__spin {
+  position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 1px solid var(--line-2); border-top-color: var(--fg); border-radius: 50%;
+  animation: spin360 0.9s linear infinite; pointer-events: none;
+}
+@keyframes spin360 { to { transform: rotate(360deg); } }
+.modal__hint { font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); text-align: center; }
+@media (hover: none) { .modal__hint { display: none; } }
+@media (max-width: 560px) {
+  .modal__actions { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* Any shape of video (landscape, square or vertical reel) fits inside the frame, letterboxed. */
+.modal__frame { overflow: hidden; }
+.modal__frame video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Vertical reels get a tall frame instead of a tiny letterboxed one. */
+.modal__frame--portrait { aspect-ratio: 9 / 16; width: auto; height: calc(100dvh - 210px); max-height: none; max-width: 100%; }
+@media (max-width: 560px) { .modal__frame--portrait { height: calc(100dvh - 250px); } }
+.modal__frame:fullscreen.modal__frame--portrait { height: 100%; width: 100%; aspect-ratio: auto; }
